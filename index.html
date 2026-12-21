@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalletPulse — Cold-Chain Markdown &amp; Food Rescue Router | Arbiter Hacks V1</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">PP</div>
+      <div>
+        <h1>PalletPulse <span class="badge">Arbiter Hacks V1 · Synthetic Prototype</span></h1>
+        <p class="subtitle">Simulated Cold-Chain Shelf-Life Predictor, Dynamic Markdown Ladder &amp; Food Bank Rescue Router (Synthetic Data)</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="board">Rescue Control Board</button>
+      <button type="button" class="tab" data-tab="intake">Simulate Temp Excursion</button>
+      <button type="button" class="tab" data-tab="impact">Waste Impact Methodology</button>
+    </nav>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <span>Est. At-Risk Weight (Sim)</span>
+      <strong id="kpiKg">0 kg</strong>
+    </div>
+    <div class="kpi-card accent">
+      <span>Est. Food Routed (Sim)</span>
+      <strong id="kpiSavedKg">0 kg</strong>
+    </div>
+    <div class="kpi-card">
+      <span>Est. CO₂e Avoided (Sim)</span>
+      <strong id="kpiCo2">0 kg</strong>
+    </div>
+    <div class="kpi-card">
+      <span>Est. Value Recovered (Sim)</span>
+      <strong id="kpiMoney">$0</strong>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- TAB 1: CONTROL BOARD -->
+    <section id="panel-board" class="panel-view active">
+      <div class="controls-bar">
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" data-filter="all">All Pallets</button>
+          <button type="button" class="filter-btn" data-filter="donate">Donate Now</button>
+          <button type="button" class="filter-btn" data-filter="markdown">Dynamic Markdown</button>
+          <button type="button" class="filter-btn" data-filter="hold">Normal Cold Hold</button>
+        </div>
+        <button type="button" id="exportManifestBtn" class="btn-secondary">Export Food-Bank Manifest (CSV)</button>
+      </div>
+
+      <div class="board-grid">
+        <div class="pallet-list" id="palletList"></div>
+        <div class="card detail-card" id="palletDetail">
+          <div class="empty">Select any pallet on the left to inspect shelf-life decay, markdown ladder, or dispatch to a food bank.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULATE TEMP EXCURSION / NEW PALLET -->
+    <section id="panel-intake" class="panel-view" hidden>
+      <div class="two-col">
+        <form id="palletForm" class="card">
+          <h2>Log Incoming Pallet / Cold-Chain Alert</h2>
+          <p class="muted" style="margin-bottom:12px;">Model how a refrigeration door left open or truck delay accelerates spoilage using Arrhenius Q<sub>10</sub> decay math.</p>
+          <div class="form-grid">
+            <label>Product / Lot Name
+              <input id="pName" type="text" placeholder="e.g., Organic Baby Spinach (Cases)" required />
+            </label>
+            <label>Category
+              <select id="pCat">
+                <option value="Produce">Produce</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Bakery">Bakery</option>
+                <option value="Prepared">Prepared Meals</option>
+              </select>
+            </label>
+            <label>Total Weight (kg)
+              <input id="pKg" type="number" value="180" min="10" max="2000" required />
+            </label>
+            <label>Retail Value (USD)
+              <input id="pVal" type="number" value="1150" min="50" step="10" required />
+            </label>
+            <label>Nominal Days Left (at 4°C)
+              <input id="pDays" type="number" value="4" min="0.5" max="30" step="0.5" required />
+            </label>
+            <label>Excursion Temp (°C)
+              <input id="pTemp" type="number" value="11" min="2" max="28" step="0.5" required />
+            </label>
+            <label>Hours Above 4°C
+              <input id="pHours" type="number" value="6" min="0" max="48" step="0.5" required />
+            </label>
+            <label>Daily Store Sell-Through (kg/day)
+              <input id="pVel" type="number" value="35" min="5" max="500" required />
+            </label>
+          </div>
+          <button type="submit" class="btn-primary">Compute Shelf-Life &amp; Route Pallet</button>
+        </form>
+
+        <div class="card">
+          <h2>How Dynamic Q<sub>10</sub> Spoilage Works</h2>
+          <p class="muted" style="margin:8px 0 12px;">
+            For chilled perishables, biological spoilage roughly doubles for every <strong>+10°C</strong> rise above ideal cold storage (<strong>4°C</strong>, Q<sub>10</sub> = 2.0):
+          </p>
+          <pre class="formula-box">effective_hours_lost = excursion_hours × (2 ^ ((temp_c - 4) / 10))
+adjusted_days_left   = max(0.1, nominal_days - (effective_hours_lost - excursion_hours) / 24)
+projected_unsold_kg  = max(0, pallet_kg - (sell_rate_kg_day × adjusted_days_left))</pre>
+          <ul class="bullet-list">
+            <li><strong>HOLD (Green):</strong> Store is projected to sell through before adjusted expiry.</li>
+            <li><strong>DYNAMIC MARKDOWN (Amber):</strong> Adjusted life &le; 3.0 days or projected surplus &ge; 18% of pallet weight — apply 30%–45% timed markdown to recover revenue &amp; keep food out of dumpsters.</li>
+            <li><strong>DONATE NOW (Coral):</strong> Adjusted life &le; 1.4 days with &gt; 20 kg surplus — dispatch immediately to the closest partner food bank with refrigerated pickup.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: IMPACT METHODOLOGY -->
+    <section id="panel-impact" class="panel-view" hidden>
+      <div class="card">
+        <h2>Waste Problem Targeted &amp; Impact Measurement</h2>
+        <p style="margin:10px 0 14px;">
+          The USDA estimates <strong>30–40% of the U.S. food supply</strong> goes uneaten across retail and consumer stages combined (~31% at retail and consumer levels), with grocery/retail stores accounting for roughly <strong>10–15% of total food waste</strong>—often driven by cold-chain temperature excursions, overstocking, and reliance on <em>static printed date labels</em> instead of real storage conditions and sell-through velocity.
+        </p>
+        <div class="two-col">
+          <div class="info-box">
+            <h3>Simulated Impact Metrics (Per Pallet)</h3>
+            <ul class="bullet-list">
+              <li><strong>Estimated Surplus Routed (kg):</strong> Projected unsold weight modeled for markdown or donation instead of landfill disposal (synthetic prototype data).</li>
+              <li><strong>Estimated CO₂e Avoided:</strong> Modeled using a <code>2.5 kg CO₂e / kg</code> mixed-food upstream source-reduction factor (within EPA WARM's ~2.0–3.5+ kg CO₂e/kg range for avoided food waste).</li>
+              <li><strong>Estimated Meals Equivalent:</strong> <code>surplus_kg / 0.45 kg</code> (~1.0 lb per meal estimate; note Feeding America's 1.2 lb standard is ~0.544 kg/meal).</li>
+              <li><strong>Estimated Value Recovered ($):</strong> Modeled retail value recovered via timed markdown (or 25% estimated tax/disposal offset for simulated donations).</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Partner Food Banks (Simulated Dispatch)</h3>
+            <ul class="bullet-list">
+              <li><strong>Metro Harvest Hub</strong> — 4.2 km away · Refrigerated van · Accepts Produce, Dairy, Prepared</li>
+              <li><strong>Community Table Pantry</strong> — 6.8 km away · Same-day pickup · Accepts Bakery, Produce</li>
+              <li><strong>Eastside Family Kitchen</strong> — 9.1 km away · Evening intake · Accepts Prepared, Bakery, Dairy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
